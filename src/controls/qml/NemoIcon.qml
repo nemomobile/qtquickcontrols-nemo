@@ -39,9 +39,8 @@ Image {
     property bool colorized: true
     property color color: Theme.textColor
 
-    MultiEffect {
-        source: nemoIcon
-        anchors.fill: parent
+    layer.enabled: colorized
+    layer.effect: MultiEffect {
         colorization: 1
         colorizationColor: nemoIcon.color
     }
