@@ -34,7 +34,9 @@ QObject* getNemoFocus(QQmlEngine* engine, QJSEngine* scriptEngine)
     Q_UNUSED(engine)
     Q_UNUSED(scriptEngine)
 
-    return NemoFocusSingleton::instance().get();
+    NemoFocusSingleton* nemoFocus = NemoFocusSingleton::instance().get();
+    QQmlEngine::setObjectOwnership(nemoFocus, QQmlEngine::CppOwnership);
+    return nemoFocus;
 }
 
 void QQuickNemoControlsExtensionPlugin::registerTypes(const char* uri)
