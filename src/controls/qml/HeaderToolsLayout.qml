@@ -36,10 +36,6 @@ Item {
     //we'll get rid of this once we'll have the appWindow accessible everywhere
     property bool isUiPortrait: header && header.appWindow.isUiPortrait
 
-    onDrawerLevelsChanged: {
-        console.warn("WARNING! drawerLevels disabled and removed!")
-    }
-
     property bool showBackButton: false
     property int toolMeasure: Theme.itemHeightSmall
     height: toolMeasure

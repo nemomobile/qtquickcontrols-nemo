@@ -38,6 +38,15 @@ Item {
         value: 0
     }
 
+    //Since the header drawer behaves differently in portrait/landscape modes
+    //we close the drawer when the UI rotates
+    Connections {
+        target: header.appWindow
+        function onIsUiPortraitChanged() {
+            header.closeDrawer()
+        }
+    }
+
     //Handle portrait/landscape orientation layout changes
     //Using states is better than having "anchors.left: appWindow.isUiPortrait ? portraitanchor : landscapeanchor"
     //because in the latter way when isUiPortrait changes, the order of reevaluation of the anchors bindings
@@ -50,11 +59,26 @@ Item {
                 target: toolBarRect;
                 anchors.left: header.left
             }
+            AnchorChanges {
+                target: drawerContainer;
+                anchors.top: undefined
+                anchors.bottom: toolBarRect.top
+                anchors.left: header.left
+                anchors.right: header.right
+            }
+            AnchorChanges {
+                target: drawer;
+                anchors.right: undefined
+                anchors.bottom: drawerContainer.bottom
+                anchors.verticalCenter: undefined
+                anchors.horizontalCenter: drawerContainer.horizontalCenter
+            }
             //having width/height as PropertyChanges avoids creating binding loops
             PropertyChanges {
                 target: header
                 width: parent ? parent.width : 0
-                height: toolBarRect.height
+                //the height of the drawer in portrait is limited by the size of the shorter edge of the screen
+                height: toolBarRect.height + drawer.height
             }
             //remember: the PropertyChanges handle bindings by default, unless "explicit: true" is set
             PropertyChanges {
@@ -70,9 +94,23 @@ Item {
                 target: toolBarRect;
                 anchors.left: undefined
             }
+            AnchorChanges {
+                target: drawerContainer;
+                anchors.top: header.top
+                anchors.bottom: header.bottom
+                anchors.left: undefined
+                anchors.right: toolBarRect.left
+            }
+            AnchorChanges {
+                target: drawer;
+                anchors.right: drawerContainer.right
+                anchors.bottom: undefined
+                anchors.verticalCenter: drawerContainer.verticalCenter
+                anchors.horizontalCenter: undefined
+            }
             PropertyChanges {
                 target: header
-                width: toolBarRect.width
+                width: toolBarRect.width + drawer.width
                 height: parent ? parent.height : 0
             }
             PropertyChanges {
@@ -90,6 +128,15 @@ Item {
     //directly. So -> not a good idea :)
     property variant toolBarLayout
 
+    function closeDrawer() {
+        x = Qt.binding(function() { return appWindow.isUiPortrait ? 0 : -drawer.width})
+        y = Qt.binding(function() { return appWindow.isUiPortrait ? -drawer.height : 0})
+    }
+
+    property int closedY: - drawer.height
+    property int closedX: - drawer.width
+    property int closedCoord: appWindow.isUiPortrait ? closedY : closedX
+
     property double speedBumpThreshold: 3/5
 
     //those properties are initialized when the header is created
@@ -102,6 +149,10 @@ Item {
     //(i.e. to get header.stackView.depth value)
     Connections {
         target: stackView
+        //Close drawer if a page transition is starting
+        function onBusyChanged() {
+            if (header.stackView.busy) header.closeDrawer()
+        }
         function onCurrentItemChanged() {
             if (changeToolsLayoutAnim.running) {
                 changeToolsLayoutAnim.complete()
@@ -125,6 +176,7 @@ Item {
         NumberAnimation { id: fadeOut; target: header; property: "opacity"; to: 0;
             duration: 250; easing.type: Easing.OutQuad; loops: !toolBarLayout ? 0 : 1 }
         //headerTools may change now, so we have to close the drawer
+        ScriptAction { script: closeDrawer() }
         ScriptAction { script: updateHeaderTools() }
         //tell the (maybe new) layout that we're its container
         ScriptAction { script: propagateHeaderReference() }
@@ -139,6 +191,11 @@ Item {
         property: appWindow.isUiPortrait ? "y" : "x"
         from: appWindow.isUiPortrait ? header.y : header.x
         easing.type: Easing.OutExpo
+    }
+
+    function slideDrawerTo(coord) {
+        slidingAnim.to = coord
+        slidingAnim.start()
     }
 
     //This item only resizes when UI rotates, while toolBarContainer is the one actually rotating
@@ -304,9 +361,7 @@ Item {
                 }
             }
 
-            children: if (toolBarLayout) {
-                          toolBarLayout.drawerLevels
-                      }
+            children: header.toolBarLayout ? header.toolBarLayout.drawerLevels : []
         }
     }
 }
