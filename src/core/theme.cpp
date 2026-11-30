@@ -25,6 +25,7 @@
 #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QQmlEngine>
 #include <QScreen>
 #include <math.h>
 
@@ -73,6 +74,7 @@ QObject* Theme::qmlInstance(QQmlEngine* engine, QJSEngine* scriptEngine)
     Q_UNUSED(scriptEngine);
     if (!themeInstance) {
         themeInstance = new Theme();
+        QQmlEngine::setObjectOwnership(themeInstance, QQmlEngine::CppOwnership);
     }
     return themeInstance;
 }
