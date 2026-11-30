@@ -21,10 +21,31 @@
 #include <QtTest/QtTest>
 #include <qmltest.h>
 
+#include <QQuickItem>
+
 void Ut_QmlHeader::checkWarning()
 {
     QmlTest* test = new QmlTest(QString(SOURCE_DIR) + "/tests/ut_qmlHeader/test.qml");
     QCOMPARE(test->warnings(), 0);
+}
+
+void Ut_QmlHeader::drawerOpensAboveToolbar()
+{
+    QmlTest* test = new QmlTest(QString(SOURCE_DIR) + "/tests/ut_qmlHeader/drawer.qml");
+    QQuickItem* header = test->rootObject()->findChild<QQuickItem*>("header");
+    QVERIFY(header);
+
+    // The closed drawer (one 40 px level) is above the screen; only the toolbar is visible.
+    QVERIFY(QMetaObject::invokeMethod(header, "closeDrawer"));
+    QCOMPARE(header->y(), -40.0);
+    qreal toolbarHeight = header->height() - 40.0;
+    QVERIFY(toolbarHeight > 0);
+
+    // A tap on the toolbar opens the drawer without QML errors.
+    QTest::mouseClick(test, Qt::LeftButton, Qt::NoModifier, QPoint(10, int(toolbarHeight / 2)));
+    QTRY_COMPARE(header->y(), 0.0);
+    QCOMPARE(test->warnings(), 0);
+    delete test;
 }
 
 QTEST_MAIN(Ut_QmlHeader)

@@ -8,7 +8,8 @@ set(SRC
 
 add_executable(ut_${TESTNAME}
     ${SRC}
-    test.qml)
+    test.qml
+    drawer.qml)
 
 target_link_libraries(ut_${TESTNAME}
     Qt6::Core

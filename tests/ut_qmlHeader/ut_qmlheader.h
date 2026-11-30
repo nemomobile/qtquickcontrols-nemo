@@ -7,6 +7,7 @@ class Ut_QmlHeader : public QObject {
     Q_OBJECT
 private slots:
     void checkWarning();
+    void drawerOpensAboveToolbar();
 };
 
 #endif
