@@ -35,10 +35,11 @@ void Ut_QmlHeader::drawerOpensAboveToolbar()
     QQuickItem* header = test->rootObject()->findChild<QQuickItem*>("header");
     QVERIFY(header);
 
-    // The closed drawer (one 40 px level) is above the screen; only the toolbar is visible.
+    // The closed drawer (one level, 40.5 px: text-sized rows give fractional sizes) is above the screen; only the
+    // toolbar is visible.
     QVERIFY(QMetaObject::invokeMethod(header, "closeDrawer"));
-    QCOMPARE(header->y(), -40.0);
-    qreal toolbarHeight = header->height() - 40.0;
+    QCOMPARE(header->y(), -40.5);
+    qreal toolbarHeight = header->height() - 40.5;
     QVERIFY(toolbarHeight > 0);
 
     // A tap on the toolbar opens the drawer without QML errors.

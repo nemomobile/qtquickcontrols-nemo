@@ -133,9 +133,9 @@ Item {
         y = Qt.binding(function() { return appWindow.isUiPortrait ? -drawer.height : 0})
     }
 
-    property int closedY: - drawer.height
-    property int closedX: - drawer.width
-    property int closedCoord: appWindow.isUiPortrait ? closedY : closedX
+    property real closedY: - drawer.height
+    property real closedX: - drawer.width
+    property real closedCoord: appWindow.isUiPortrait ? closedY : closedX
 
     property double speedBumpThreshold: 3/5
 
